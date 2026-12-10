@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-outer: #D7E2DC;
@@ -49,7 +50,6 @@
       overflow-x: hidden;
     }
 
-    /* Layar Login: Masuk, Daftar & Tamu */
     .login-gate {
       position: fixed;
       inset: 0;
@@ -140,7 +140,6 @@
       background: var(--emerald-border);
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -216,7 +215,6 @@
       border-color: var(--emerald-dark);
     }
 
-    /* Main & Cards */
     main {
       flex: 1;
       padding: 16px 16px 96px;
@@ -360,7 +358,6 @@
       cursor: pointer;
     }
 
-    /* Filter Chips */
     .chips {
       display: flex;
       gap: 6px;
@@ -387,7 +384,6 @@
       border-color: var(--emerald-dark);
     }
 
-    /* Product Grid */
     .product-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -449,7 +445,6 @@
       margin-bottom: 8px;
     }
 
-    /* Forms & Inputs */
     .field { margin-bottom: 12px; }
     .field label {
       display: block;
@@ -473,7 +468,6 @@
       border-color: var(--emerald-dark);
     }
 
-    /* Card Containers */
     .card {
       background: var(--white);
       border: 1px solid var(--border);
@@ -490,7 +484,6 @@
       font-size: 12.5px;
     }
 
-    /* Bottom Nav */
     nav#bottom-nav {
       position: fixed;
       bottom: 0;
@@ -534,7 +527,6 @@
       padding: 0 4px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -572,7 +564,6 @@
 </head>
 <body>
 
-  <!-- LAYAR LOGIN: MASUK, DAFTAR & TAMU -->
   <div id="login-gate" class="login-gate">
     <div class="login-card">
       <div class="login-badge">Handmade Press-On Nails</div>
@@ -584,7 +575,6 @@
         <button type="button" id="tab-daftar" class="auth-tab-btn" onclick="setAuthMode('daftar')">Daftar</button>
       </div>
 
-      <!-- Form Masuk -->
       <form id="masuk-form" onsubmit="handleMasuk(event)">
         <div class="field">
           <label>Nomor WhatsApp / Nama Terdaftar</label>
@@ -597,7 +587,6 @@
         <button type="submit" class="btn btn-emerald btn-full">Masuk</button>
       </form>
 
-      <!-- Form Daftar -->
       <form id="daftar-form" style="display:none;" onsubmit="handleDaftar(event)">
         <div class="field">
           <label>Nama Lengkap</label>
@@ -627,11 +616,10 @@
     </div>
   </div>
 
-  <!-- APLIKASI UTAMA -->
   <div class="app-shell">
     <header>
       <button type="button" class="brand-btn" onclick="handleLogoTap()">
-<div id="header-brand-mark" class="brand-mark serif">BK</div>
+        <div id="header-brand-mark" class="brand-mark serif">BK</div>
         <div>
           <div class="brand-title serif">BENGKEL KUKU</div>
           <span class="brand-sub">Handmade Press-On Nails</span>
@@ -672,16 +660,29 @@
   <div id="modal-container"></div>
 
   <script>
-    // ==========================================
-    // KONFIGURASI UTAMA BENGKEL KUKU
-    // ==========================================
     const WA_PHONE = '6281515773119';
     const WA_TEXT_DISPLAY = '0815-1577-3119';
     const ADMIN_PASS = 'bengkelkuku2026';
 
-    const SUPABASE_URL = 'https://byerapstolakkjzkryhe.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5ZXJhcHN0b2xha2tqemtyeWhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjEyNjEsImV4cCI6MjExMjQ5NzI2MX0.9qKwNV-OQq6MN1Nhpc-F2tf4QDNBzIemkMzW1AUIiPU';
-    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const firebaseConfig = {
+      apiKey: "AIzaSyBtp5NWg-wTjqZWj8KCUqUZWoztVPxpXcc",
+      authDomain: "bengkel-kuku.firebaseapp.com",
+      projectId: "bengkel-kuku",
+      storageBucket: "bengkel-kuku.firebasestorage.app",
+      messagingSenderId: "847091524820",
+      appId: "1:847091524820:web:5a420fcfc896cb7883c741",
+      measurementId: "G-PTDL83YPSQ"
+    };
+
+    let db = null;
+    try {
+      if (window.firebase) {
+        const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        db = fbApp.firestore();
+      }
+    } catch (err) {
+      console.warn("Firebase init warning:", err && err.message ? err.message : err);
+    }
 
     const SHIPPING_ZONES = [
       { id: 'jabodetabek', label: 'Jabodetabek (Reguler dari Bekasi)', cost: 10000 },
@@ -768,9 +769,6 @@
       setTimeout(() => el.remove(), 2600);
     }
 
-    // ==========================================
-    // SISTEM MASUK, DAFTAR & TAMU
-    // ==========================================
     function setAuthMode(mode) {
       const btnMasuk = document.getElementById('tab-masuk');
       const btnDaftar = document.getElementById('tab-daftar');
@@ -868,7 +866,6 @@
       }
     }
 
-    // Pintu Rahasia Admin (Ketuk logo BENGKEL KUKU 5x)
     function handleLogoTap() {
       state.logoTaps += 1;
       clearTimeout(state.logoTapTimer);
@@ -893,34 +890,43 @@
       }
     }
 
-    // ==========================================
-    // SINKRONISASI SUPABASE
-    // ==========================================
-    async function loadSupabaseData() {
-      if (!sb) return;
+    async function loadFirestoreData() {
+      if (!db) return;
       try {
-        const { data: prodData } = await sb.from('products').select('*').order('created_at', { ascending: false });
-        if (prodData && prodData.length > 0) {
-          state.products = prodData;
-          localStorage.setItem('bk_products', JSON.stringify(state.products));
-          render();
+        const prodSnap = await db.collection('products').get();
+        if (!prodSnap.empty) {
+          const prodData = [];
+          prodSnap.forEach(doc => {
+            const d = doc.data() || {};
+            prodData.push({ id: d.id || doc.id, ...d });
+          });
+          if (prodData.length > 0) {
+            state.products = prodData;
+            saveProductsLocal();
+            render();
+          }
         }
-        const { data: orderData } = await sb.from('orders').select('*').order('created_at', { ascending: false });
-        if (orderData && orderData.length > 0) {
-          const sbCodes = new Set(orderData.map(o => o.order_code));
-          const localOnly = state.orders.filter(o => o.order_code && !sbCodes.has(o.order_code));
-          state.orders = [...localOnly, ...orderData];
-          localStorage.setItem('bk_orders', JSON.stringify(state.orders));
-          render();
+
+        const orderSnap = await db.collection('orders').get();
+        if (!orderSnap.empty) {
+          const orderData = [];
+          orderSnap.forEach(doc => {
+            const d = doc.data() || {};
+            orderData.push({ order_code: d.order_code || doc.id, ...d });
+          });
+          if (orderData.length > 0) {
+            const cloudCodes = new Set(orderData.map(o => o.order_code));
+            const localOnly = state.orders.filter(o => o.order_code && !cloudCodes.has(o.order_code));
+            state.orders = [...localOnly, ...orderData];
+            localStorage.setItem('bk_orders', JSON.stringify(state.orders));
+            render();
+          }
         }
       } catch (err) {
-        console.log('Menggunakan data lokal:', err.message);
+        console.log('Menggunakan data lokal:', err && err.message ? err.message : err);
       }
     }
 
-    // ==========================================
-    // NAVIGASI & RENDER
-    // ==========================================
     function switchTab(tab) {
       state.tab = tab;
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -1264,8 +1270,15 @@
       state.orders.unshift(newOrder);
       localStorage.setItem('bk_orders', JSON.stringify(state.orders));
 
-      if (sb) {
-        try { await sb.from('orders').insert([newOrder]); } catch (e) {}
+      if (db && newOrder.order_code) {
+        try {
+          await db.collection('orders').doc(String(newOrder.order_code)).set({
+            ...newOrder,
+            created_at: new Date().toISOString()
+          }, { merge: true });
+        } catch (e) {
+          console.warn('Firestore order save:', e && e.message ? e.message : e);
+        }
       }
 
       const itemLines = state.cart.map(i => `- ${i.name} (${i.shape}, ${i.size})`).join('%0A');
@@ -1371,7 +1384,7 @@
       order.reviewed_at = new Date().toISOString();
       localStorage.setItem('bk_orders', JSON.stringify(state.orders));
 
-      if (sb && order.order_code) {
+      if (db && order.order_code) {
         try {
           const payload = {
             order_code: order.order_code,
@@ -1386,16 +1399,12 @@
             status: order.status || 'Selesai',
             tracking_number: order.tracking_number || '',
             rating,
-            review_comment
+            review_comment,
+            reviewed_at: order.reviewed_at
           };
-          const { error } = await sb
-            .from('orders')
-            .upsert([payload], { onConflict: 'order_code' });
-          if (error) {
-            console.warn('Supabase sync review:', error.message);
-          }
+          await db.collection('orders').doc(String(order.order_code)).set(payload, { merge: true });
         } catch (e) {
-          console.warn('Supabase offline review:', e && e.message ? e.message : e);
+          console.warn('Firestore review sync:', e && e.message ? e.message : e);
         }
       }
 
@@ -1446,16 +1455,16 @@
       `;
     }
 
-    async function syncAllOrdersToSupabase() {
-      if (!sb) {
-        showToast('Koneksi Supabase tidak tersedia');
+    async function syncAllOrdersToFirestore() {
+      if (!db) {
+        showToast('Koneksi Firestore tidak tersedia');
         return;
       }
       if (state.orders.length === 0) {
         showToast('Belum ada pesanan untuk disinkronkan');
         return;
       }
-      showToast('Menyinkronkan pesanan ke Supabase...');
+      showToast('Menyinkronkan pesanan ke Firestore...');
       let okCount = 0;
       let lastErr = '';
       for (const order of state.orders) {
@@ -1476,18 +1485,14 @@
             rating: order.rating || null,
             review_comment: order.review_comment || null
           };
-          const { error } = await sb.from('orders').upsert([payload], { onConflict: 'order_code' });
-          if (error) {
-            lastErr = error.message;
-          } else {
-            okCount += 1;
-          }
+          await db.collection('orders').doc(String(order.order_code)).set(payload, { merge: true });
+          okCount += 1;
         } catch (e) {
           lastErr = e && e.message ? e.message : String(e);
         }
       }
       if (okCount > 0) {
-        showToast(okCount + ' pesanan tersinkron ke Supabase!');
+        showToast(okCount + ' pesanan tersinkron ke Firestore!');
       } else {
         showToast('Gagal sinkron: ' + (lastErr || 'Periksa jaringan'));
       }
@@ -1506,8 +1511,8 @@
 
       return `
         <div style="margin-bottom:10px; display:flex; justify-content:flex-end;">
-          <button type="button" class="btn btn-soft" style="padding:7px 12px; font-size:11.5px;" onclick="syncAllOrdersToSupabase()">
-            Sinkronkan Pesanan ke Supabase
+          <button type="button" class="btn btn-soft" style="padding:7px 12px; font-size:11.5px;" onclick="syncAllOrdersToFirestore()">
+            Sinkronkan Pesanan ke Firestore
           </button>
         </div>
       ` + state.orders.map((o, idx) => {
@@ -1566,7 +1571,7 @@
       order.tracking_number = tracking_number;
       localStorage.setItem('bk_orders', JSON.stringify(state.orders));
 
-      if (sb && order.order_code) {
+      if (db && order.order_code) {
         try {
           const payload = {
             order_code: order.order_code,
@@ -1583,14 +1588,9 @@
             rating: order.rating || null,
             review_comment: order.review_comment || null
           };
-          const { error } = await sb
-            .from('orders')
-            .upsert([payload], { onConflict: 'order_code' });
-          if (error) {
-            console.warn('Supabase sync status:', error.message);
-          }
+          await db.collection('orders').doc(String(order.order_code)).set(payload, { merge: true });
         } catch (e) {
-          console.warn('Supabase offline status:', e && e.message ? e.message : e);
+          console.warn('Firestore status sync:', e && e.message ? e.message : e);
         }
       }
 
@@ -1832,16 +1832,14 @@
         );
         saveProductsLocal();
 
-        if (sb) {
+        if (db) {
           try {
-            const { error } = await sb
-              .from('products')
-              .upsert([{ id: String(targetId), name, tier, price, image_url, description }], { onConflict: 'id' });
-            if (error) {
-              console.warn('Supabase sync product:', error.message);
-            }
+            await db.collection('products').doc(String(targetId)).set(
+              { id: String(targetId), name, tier, price, image_url, description },
+              { merge: true }
+            );
           } catch (e) {
-            console.warn('Supabase offline product:', e && e.message ? e.message : e);
+            console.warn('Firestore product edit:', e && e.message ? e.message : e);
           }
         }
 
@@ -1855,20 +1853,19 @@
       state.products.unshift(newProd);
       saveProductsLocal();
 
-      if (sb) {
+      if (db) {
         try {
-          const { data, error } = await sb
-            .from('products')
-            .upsert([{ id: String(newProd.id), name, tier, price, image_url, description }], { onConflict: 'id' })
-            .select();
-          if (error) {
-            console.warn('Supabase add product:', error.message);
-          } else if (data && data[0] && data[0].id !== undefined) {
-            state.products = state.products.map(p => p.id === newProd.id ? data[0] : p);
-            saveProductsLocal();
-          }
+          await db.collection('products').doc(String(newProd.id)).set({
+            id: String(newProd.id),
+            name,
+            tier,
+            price,
+            image_url,
+            description,
+            created_at: new Date().toISOString()
+          }, { merge: true });
         } catch (e) {
-          console.warn('Supabase offline add product:', e && e.message ? e.message : e);
+          console.warn('Firestore add product:', e && e.message ? e.message : e);
         }
       }
 
@@ -1878,21 +1875,18 @@
 
     async function adminDeleteProduct(productId) {
       if (!confirm('Hapus produk ini dari katalog?')) return;
-      const target = state.products.find(p => String(p.id) === String(productId));
       state.products = state.products.filter(p => String(p.id) !== String(productId));
       if (String(state.editingProductId) === String(productId)) {
         state.editingProductId = null;
       }
       saveProductsLocal();
 
-      if (sb) {
+      if (db) {
         try {
-          if (/^[0-9]+$/.test(String(productId))) {
-            await sb.from('products').delete().eq('id', Number(productId));
-          } else if (target && target.name) {
-            await sb.from('products').delete().eq('name', target.name);
-          }
-        } catch (e) {}
+          await db.collection('products').doc(String(productId)).delete();
+        } catch (e) {
+          console.warn('Firestore delete product:', e && e.message ? e.message : e);
+        }
       }
 
       showToast('Produk dihapus');
@@ -1930,7 +1924,7 @@
 
     bindAuthTabs();
     checkAuthGate();
-    loadSupabaseData();
+    loadFirestoreData();
   </script>
 </body>
 </html>
